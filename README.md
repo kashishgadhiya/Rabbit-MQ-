@@ -4,8 +4,8 @@ A clean, easy-to-read **Node.js + Express + RabbitMQ** hotel reservation project
 
 Start RabbitMQ with Docker, run `npm start`, and read through just **4 clean files** in `src/`.
 
-> **Visual & Walkthrough Guides:**
-> - [docs/architecture.md](docs/architecture.md) — Architecture Mermaid diagrams + line-by-line code walkthrough
+> **Visual & Architecture Guides:**
+> - [docs/architecture.md](docs/architecture.md) — Mermaid architecture diagrams & system flow
 > - [docs/rabbitmq-concepts.md](docs/rabbitmq-concepts.md) — RabbitMQ concepts & interview notes
 > - [docs/stayflow-architecture.html](docs/stayflow-architecture.html) — Interactive browser SVG architecture diagram
 
