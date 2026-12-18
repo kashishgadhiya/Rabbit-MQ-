@@ -1,0 +1,25 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: stayflow-rabbitmq
+    hostname: rabbitmq
+    restart: unless-stopped
+    ports:
+      - "5672:5672"   # AMQP 0-9-1 broker port
+      - "15672:15672" # RabbitMQ Management UI (http://localhost:15672)
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-stayflow}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:-stayflow_secret}
+      RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_VHOST:-stayflow}
+    volumes:
+      - stayflow_rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+volumes:
+  stayflow_rabbitmq_data:
+    name: stayflow_rabbitmq_data

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>StayFlow Architecture</title>
+<meta name="claude:search" content="Interactive architecture diagrams for StayFlow, a Node.js and RabbitMQ hotel booking backend. Three tabs show the event and queue flow, the TTL retry and dead-letter flow, and the RPC availability flow. Resembles a message-broker topology diagram.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f7f6f2;--fg:#1d1d1b;--mut:#6b6a63;--card:#fff;--line:#8a897f;--ex:#dbe9ff;--exb:#3b78d8;--q:#fff1d6;--qb:#d18a12;--w:#dff3e4;--wb:#2f9a52;--dl:#fde0e0;--dlb:#cf3b3b;--cl:#ece6f7;--clb:#7a55c2;--acc:#3b78d8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;--fg:#eeede8;--mut:#a09f96;--card:#222220;--line:#85847b;--ex:#1f3556;--exb:#6aa3f5;--q:#4a3410;--qb:#e8a73a;--w:#173a24;--wb:#55c27a;--dl:#4a1c1c;--dlb:#ef6d6d;--cl:#33294d;--clb:#a98ae6;--acc:#6aa3f5}}
+:root[data-theme="dark"]{--bg:#171716;--fg:#eeede8;--mut:#a09f96;--card:#222220;--line:#85847b;--ex:#1f3556;--exb:#6aa3f5;--q:#4a3410;--qb:#e8a73a;--w:#173a24;--wb:#55c27a;--dl:#4a1c1c;--dlb:#ef6d6d;--cl:#33294d;--clb:#a98ae6;--acc:#6aa3f5}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:24px;margin:0 0 4px}
+p.sub{color:var(--mut);margin:0 0 16px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{font:inherit;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.panel.on{display:block}
+.scroll{overflow-x:auto}
+svg{min-width:720px;width:100%;height:auto;display:block}
+text{fill:var(--fg);font:12px system-ui,sans-serif}
+.s{fill:var(--mut);font-size:10.5px}
+.ex rect{fill:var(--ex);stroke:var(--exb)}.q rect{fill:var(--q);stroke:var(--qb)}.w rect{fill:var(--w);stroke:var(--wb)}.dl rect{fill:var(--dl);stroke:var(--dlb)}.cl rect{fill:var(--cl);stroke:var(--clb)}
+rect{stroke-width:1.5}
+.ln{stroke:var(--line);stroke-width:1.5;fill:none}.red{stroke:var(--dlb)}.dash{stroke-dasharray:5 4}
+.lab{font-size:10.5px;fill:var(--mut)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0 0;font-size:13px;color:var(--mut)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1.5px solid}
+.note{margin:12px 0 0;color:var(--mut);font-size:13.5px}
+</style>
+</head>
+<body>
+<main>
+<h1>🏨 StayFlow Architecture</h1>
+<p class="sub">Node.js + RabbitMQ booking backend. Pick a flow below.</p>
+<div class="tabs" role="tablist">
+<button role="tab" aria-selected="true" data-t="a">Event &amp; Queue Flow</button>
+<button role="tab" aria-selected="false" data-t="b">Retry &amp; DLQ</button>
+<button role="tab" aria-selected="false" data-t="c">RPC Flow</button>
+</div>
+
+<section class="panel on" id="a"><div class="scroll">
+<svg viewBox="0 0 900 540" role="img" aria-label="Event and queue flow">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+<g class="cl"><rect x="10" y="108" width="130" height="50" rx="10"/></g>
+<text x="75" y="130" text-anchor="middle">HTTP POST</text><text x="75" y="146" text-anchor="middle" class="s">/api/bookings</text>
+<text x="75" y="172" text-anchor="middle" class="s">ConfirmChannel → 202</text>
+<g class="ex"><rect x="200" y="108" width="150" height="50" rx="10"/></g>
+<text x="275" y="130" text-anchor="middle">booking.exchange</text><text x="275" y="146" text-anchor="middle" class="s">Topic</text>
+<path class="ln" marker-end="url(#ar)" d="M140 133H200"/>
+<path class="ln" marker-end="url(#ar)" d="M350 120C390 120 380 55 420 55"/>
+<path class="ln" marker-end="url(#ar)" d="M350 133H420"/>
+<path class="ln" marker-end="url(#ar)" d="M350 146C390 146 380 211 420 211"/>
+<g class="q"><rect x="420" y="30" width="170" height="50" rx="6"/><rect x="420" y="108" width="170" height="50" rx="6"/><rect x="420" y="186" width="170" height="50" rx="6"/></g>
+<text x="505" y="52" text-anchor="middle">payment.queue</text><text x="505" y="68" text-anchor="middle" class="s">booking.created</text>
+<text x="505" y="130" text-anchor="middle">inventory.queue</text><text x="505" y="146" text-anchor="middle" class="s">created / cancelled</text>
+<text x="505" y="208" text-anchor="middle">notification.queue</text><text x="505" y="224" text-anchor="middle" class="s">created / cancelled</text>
+<g class="w"><rect x="680" y="30" width="190" height="50" rx="25"/><rect x="680" y="108" width="190" height="50" rx="25"/><rect x="680" y="186" width="190" height="50" rx="25"/></g>
+<text x="775" y="60" text-anchor="middle">paymentWorker</text><text x="775" y="138" text-anchor="middle">inventoryWorker</text><text x="775" y="216" text-anchor="middle">notificationWorker</text>
+<path class="ln" marker-end="url(#ar)" d="M590 55H680"/><path class="ln" marker-end="url(#ar)" d="M590 133H680"/><path class="ln" marker-end="url(#ar)" d="M590 211H680"/>
+<path class="ln dash" marker-end="url(#ar)" d="M775 80V96H740" opacity="0"/>
+<path class="ln dash" d="M775 236V270H275V300" opacity="0"/>
+
+<g class="ex"><rect x="200" y="300" width="150" height="50" rx="10"/></g>
+<text x="275" y="322" text-anchor="middle">payment.exchange</text><text x="275" y="338" text-anchor="middle" class="s">Direct</text>
+<text x="275" y="368" text-anchor="middle" class="lab">payment.succeeded / failed</text>
+<text x="275" y="382" text-anchor="middle" class="lab">(from paymentWorker)</text>
+<g class="q"><rect x="420" y="300" width="170" height="50" rx="6"/></g>
+<text x="505" y="322" text-anchor="middle">booking.status.queue</text><text x="505" y="338" text-anchor="middle" class="s">payment.* + inventory.*</text>
+<g class="w"><rect x="680" y="300" width="190" height="50" rx="25"/></g>
+<text x="775" y="322" text-anchor="middle">bookingStatusWorker</text><text x="775" y="338" text-anchor="middle" class="s">PENDING → CONFIRMED / FAILED</text>
+<path class="ln" marker-end="url(#ar)" d="M350 325H420"/><path class="ln" marker-end="url(#ar)" d="M590 325H680"/>
+<g class="ex"><rect x="680" y="410" width="190" height="50" rx="10"/></g>
+<text x="775" y="432" text-anchor="middle">booking.fanout.exchange</text><text x="775" y="448" text-anchor="middle" class="s">Fanout</text>
+<path class="ln" marker-end="url(#ar)" d="M775 350V410"/>
+<text x="785" y="385" class="lab">booking.confirmed / failed</text>
+<g class="q"><rect x="420" y="480" width="170" height="44" rx="6"/><rect x="680" y="480" width="190" height="44" rx="6"/></g>
+<text x="505" y="506" text-anchor="middle">notification.queue</text><text x="775" y="506" text-anchor="middle">audit.queue</text>
+<path class="ln" marker-end="url(#ar)" d="M740 460L560 480"/><path class="ln" marker-end="url(#ar)" d="M775 460V480"/>
+</svg></div>
+<div class="leg"><span><i style="background:var(--ex);border-color:var(--exb)"></i>Exchange</span><span><i style="background:var(--q);border-color:var(--qb)"></i>Queue</span><span><i style="background:var(--w);border-color:var(--wb)"></i>Worker</span><span><i style="background:var(--cl);border-color:var(--clb)"></i>Client</span></div>
+<p class="note">One booking fans out to payment, inventory and notification in parallel. Results flow back as events, and the status worker confirms the booking once payment <b>and</b> inventory both succeed. The final outcome is broadcast through the fanout exchange to notifications and audit.</p>
+</section>
+
+<section class="panel" id="b"><div class="scroll">
+<svg viewBox="0 0 900 420" role="img" aria-label="Retry and DLQ flow">
+<defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--dlb)"/></marker></defs>
+<g class="q"><rect x="40" y="50" width="190" height="56" rx="6"/></g>
+<text x="135" y="74" text-anchor="middle">payment.queue</text><text x="135" y="92" text-anchor="middle" class="s">consumed by paymentWorker</text>
+<g class="ex"><rect x="360" y="50" width="190" height="56" rx="10"/></g>
+<text x="455" y="74" text-anchor="middle">payment.exchange</text><text x="455" y="92" text-anchor="middle" class="s">Direct</text>
+<g class="q"><rect x="660" y="50" width="200" height="56" rx="6"/></g>
+<text x="760" y="74" text-anchor="middle">payment.retry.queue</text><text x="760" y="92" text-anchor="middle" class="s">x-message-ttl: 3000ms · no consumer</text>
+<path class="ln" marker-end="url(#ar2)" d="M230 70H360"/><text x="295" y="62" text-anchor="middle" class="lab">transient error</text>
+<path class="ln" marker-end="url(#ar2)" d="M550 70H660"/><text x="605" y="62" text-anchor="middle" class="lab">payment.retry</text>
+<path class="ln dash" marker-end="url(#ar2)" d="M760 106V170H455V106" opacity="0"/>
+<path class="ln" marker-end="url(#ar2)" d="M760 106V160H455V106"/>
+<text x="607" y="177" text-anchor="middle" class="lab">TTL expires → dead-letter to payment.process</text>
+<path class="ln" marker-end="url(#ar2)" d="M455 106V130H135V106" opacity="0"/>
+<path class="ln dash" marker-end="url(#ar2)" d="M360 90H280V120H135V106" opacity="0"/>
+<path class="ln" marker-end="url(#ar2)" d="M360 100L240 100" opacity="0"/>
+<text x="455" y="136" text-anchor="middle" class="lab">payment.process → back into payment.queue</text>
+<path class="ln" marker-end="url(#ar2)" d="M420 106V128" opacity="0"/>
+
+<g class="ex"><rect x="360" y="270" width="190" height="56" rx="10"/></g>
+<text x="455" y="294" text-anchor="middle">dlx.exchange</text><text x="455" y="312" text-anchor="middle" class="s">Dead Letter Exchange</text>
+<g class="dl"><rect x="660" y="270" width="200" height="56" rx="6"/></g>
+<text x="760" y="294" text-anchor="middle">payment.dlq</text><text x="760" y="312" text-anchor="middle" class="s">inspect / replay with dlqTool</text>
+<path class="ln red" marker-end="url(#ar3)" d="M135 106V298H360"/>
+<text x="140" y="250" class="lab">retries exhausted / poison JSON</text>
+<text x="140" y="264" class="lab">(nack requeue=false or publish)</text>
+<path class="ln red" marker-end="url(#ar3)" d="M550 298H660"/><text x="605" y="290" text-anchor="middle" class="lab">payment.dlq</text>
+</svg></div>
+<div class="leg"><span><i style="background:var(--q);border-color:var(--qb)"></i>Queue</span><span><i style="background:var(--ex);border-color:var(--exb)"></i>Exchange</span><span><i style="background:var(--dl);border-color:var(--dlb)"></i>Dead-letter queue</span></div>
+<p class="note">Nobody consumes <code>payment.retry.queue</code>. RabbitMQ holds each message for 3 seconds, then dead-letters it back to <code>payment.queue</code>, so no Node timers are needed and retries survive app restarts. Failures that are permanent, out of retries, or malformed JSON go to <code>payment.dlq</code> instead.</p>
+</section>
+
+<section class="panel" id="c"><div class="scroll">
+<svg viewBox="0 0 900 400" role="img" aria-label="RPC flow">
+<defs><marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+<g class="cl"><rect x="30" y="40" width="240" height="56" rx="10"/></g>
+<text x="150" y="64" text-anchor="middle">GET /api/rooms/:hotelId/availability</text><text x="150" y="82" text-anchor="middle" class="s">Express route + RpcClient</text>
+<g class="q"><rect x="330" y="40" width="240" height="56" rx="6"/></g>
+<text x="450" y="64" text-anchor="middle">inventory.rpc.queue</text><text x="450" y="82" text-anchor="middle" class="s">correlationId + replyTo</text>
+<g class="w"><rect x="630" y="40" width="240" height="56" rx="28"/></g>
+<text x="750" y="64" text-anchor="middle">inventoryWorker</text><text x="750" y="82" text-anchor="middle" class="s">startRpcServer</text>
+<path class="ln" marker-end="url(#ar4)" d="M270 68H330"/><path class="ln" marker-end="url(#ar4)" d="M570 68H630"/>
+<text x="300" y="58" text-anchor="middle" class="lab">① call</text><text x="600" y="58" text-anchor="middle" class="lab">② consume</text>
+<g class="q"><rect x="330" y="220" width="240" height="56" rx="6"/></g>
+<text x="450" y="244" text-anchor="middle">Reply queue</text><text x="450" y="262" text-anchor="middle" class="s">exclusive · auto-delete · per client</text>
+<path class="ln" marker-end="url(#ar4)" d="M750 96V248H570"/><text x="760" y="170" class="lab">③ sendToQueue(replyTo,</text><text x="760" y="184" class="lab">answer, {correlationId})</text>
+<path class="ln" marker-end="url(#ar4)" d="M330 248H150V96"/><text x="140" y="170" text-anchor="end" class="lab">④ match correlationId</text><text x="140" y="184" text-anchor="end" class="lab">→ resolve pending Promise</text>
+<g class="cl"><rect x="30" y="330" width="240" height="44" rx="10"/></g>
+<text x="150" y="357" text-anchor="middle">HTTP 200 JSON response</text>
+<path class="ln dash" marker-end="url(#ar4)" d="M150 280V330" opacity="0"/>
+<text x="450" y="355" text-anchor="middle" class="lab">The client times out and rejects if no reply arrives.</text>
+</svg></div>
+<div class="leg"><span><i style="background:var(--cl);border-color:var(--clb)"></i>HTTP side</span><span><i style="background:var(--q);border-color:var(--qb)"></i>Queue</span><span><i style="background:var(--w);border-color:var(--wb)"></i>Worker</span></div>
+<p class="note">Request-response over queues: each pending call is stored by <code>correlationId</code>, and the reply on the client's private queue resolves the matching Promise before the HTTP response is sent.</p>
+</section>
+</main>
+<script>
+document.querySelectorAll('.tabs button').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('.tabs button').forEach(function(x){x.setAttribute('aria-selected',x===b)});
+    document.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('on',p.id===b.dataset.t)});
+  });
+});
+</script>
+</body>
+</html>

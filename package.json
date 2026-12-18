@@ -1,0 +1,30 @@
+{
+  "name": "stayflow-rabbitmq",
+  "version": "1.0.0",
+  "private": true,
+  "description": "StayFlow - Production-level Node.js + RabbitMQ learning project (exchanges, confirms, prefetch, TTL retries, DLQ, idempotency, RPC, graceful shutdown)",
+  "main": "src/server.js",
+  "scripts": {
+    "infra:up": "docker compose up -d",
+    "infra:down": "docker compose down",
+    "infra:logs": "docker compose logs -f rabbitmq",
+    "start": "node src/server.js",
+    "workers": "node src/workers.js",
+    "simulate:bookings": "node scripts/simulateBookings.js",
+    "dlq:inspect": "node scripts/dlqTool.js inspect",
+    "dlq:replay": "node scripts/dlqTool.js replay",
+    "test": "jest --runInBand"
+  },
+  "dependencies": {
+    "amqplib": "^0.10.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^7.0.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
