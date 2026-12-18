@@ -1,4 +1,4 @@
-# StayFlow – Simple Production-Level Node.js + RabbitMQ Project
+# StayFlow – Node.js + RabbitMQ Project
 
 A clean, easy-to-read **Node.js + Express + RabbitMQ** hotel reservation project designed specifically to learn production-grade RabbitMQ patterns without extra boilerplate.
 
